@@ -8,56 +8,210 @@
 
 <PageTitle>Compras</PageTitle>
 
-<h1>Gerenciamento de Compras</h1>
+<div class="page-container">
+    <div class="header-section">
+        <h1>Gerenciamento de Compras</h1>
+        <button class="btn btn-primary" @onclick="NovaCompra">
+            <span class="oi oi-plus"></span> Nova Compra
+        </button>
+    </div>
 
-<div class="mb-3">
-    <button class="btn btn-primary" @onclick="NovaCompra">
-        <span class="oi oi-plus"></span> Nova Compra
-    </button>
+    @if (compras == null)
+    {
+        <div class="loading-container">
+            <em>Carregando...</em>
+        </div>
+    }
+    else
+    {
+        <div class="cards-container">
+            <SfCard>
+                <CardHeader Title="Lista de Compras" />
+                <CardContent>
+                    @if (compras.Count == 0)
+                    {
+                        <SfMessage Severity="MessageSeverity.Info" ShowIcon="true">
+                            Nenhuma compra registrada.
+                        </SfMessage>
+                    }
+                    else
+                    {
+                        <div class="grid-wrapper">
+                            <SfGrid DataSource="@compras"
+                                    AllowPaging="true"
+                                    AllowSorting="true"
+                                    AllowFiltering="true"
+                                    PageSize="10"
+                                    EnableResponsiveRow="true">
+                                <GridPageSettings PageSize="10" PageSizes="@(new int[] { 5, 10, 20, 50 })"></GridPageSettings>
+                                <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.Excel"></GridFilterSettings>
+                                <GridColumns>
+                                    <GridColumn Field="@nameof(Compra.DataCompra)" HeaderText="Data" Format="dd/MM/yyyy HH:mm" Width="140" MinWidth="130"></GridColumn>
+                                    <GridColumn Field="@nameof(Compra.NomeFornecedor)" HeaderText="Fornecedor" Width="150" MinWidth="140">
+                                        <Template>
+                                            @{
+                                                var compra = (context as Compra);
+                                                <span>@(string.IsNullOrEmpty(compra!.NomeFornecedor) ? "Não informado" : compra.NomeFornecedor)</span>
+                                            }
+                                        </Template>
+                                    </GridColumn>
+                                    <GridColumn Field="@nameof(Compra.ValorTotal)" HeaderText="Valor Total" Format="C2" Width="120" MinWidth="110" TextAlign="TextAlign.Right"></GridColumn>
+                                    <GridColumn Field="@nameof(Compra.FormaPagamento)" HeaderText="Pagamento" Width="130" MinWidth="120"></GridColumn>
+                                    <GridColumn HeaderText="Ações" Width="110" MinWidth="100" TextAlign="TextAlign.Center" AllowSorting="false" AllowFiltering="false">
+                                        <Template>
+                                            @{
+                                                var compra = (context as Compra);
+                                                <div class="action-buttons">
+                                                    <button class="btn btn-sm btn-info" @onclick="() => VisualizarCompra(compra!.Id)" title="Visualizar">
+                                                        <span class="oi oi-eye"></span>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-danger" @onclick="() => ExcluirCompra(compra!.Id)" title="Excluir">
+                                                        <span class="oi oi-trash"></span>
+                                                    </button>
+                                                </div>
+                                            }
+                                        </Template>
+                                    </GridColumn>
+                                </GridColumns>
+                            </SfGrid>
+                        </div>
+                    }
+                </CardContent>
+            </SfCard>
+        </div>
+    }
 </div>
 
-@if (compras == null)
-{
-    <p><em>Carregando...</em></p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Data</th>
-                <th>Fornecedor</th>
-                <th>Valor Total</th>
-                <th>Forma de Pagamento</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var compra in compras)
-            {
-                <tr>
-                    <td>@compra.DataCompra.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td>@(string.IsNullOrEmpty(compra.NomeFornecedor) ? "Fornecedor não informado" : compra.NomeFornecedor)</td>
-                    <td>@compra.ValorTotal.ToString("C")</td>
-                    <td>@compra.FormaPagamento</td>
-                    <td>
-                        <button class="btn btn-sm btn-info" @onclick="() => VisualizarCompra(compra.Id)">
-                            <span class="oi oi-eye"></span>
-                        </button>
-                        <button class="btn btn-sm btn-danger" @onclick="() => ExcluirCompra(compra.Id)">
-                            <span class="oi oi-trash"></span>
-                        </button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
-    @if (compras.Count == 0)
-    {
-        <div class="alert alert-info">Nenhuma compra registrada.</div>
+<style>
+    * {
+        box-sizing: border-box;
     }
-}
+
+    .page-container {
+        padding: 1rem;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .header-section {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .header-section h1 {
+        margin: 0;
+        flex: 1 1 auto;
+        min-width: 200px;
+        font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+
+    .header-section .btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .loading-container {
+        text-align: center;
+        padding: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .cards-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        width: 100%;
+    }
+
+    .grid-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: -0.5rem;
+        padding: 0.5rem;
+    }
+
+    .grid-wrapper >>> .e-grid {
+        min-width: 100%;
+    }
+
+    .grid-wrapper >>> .e-gridcontent {
+        overflow-x: auto;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .action-buttons .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        flex: 0 1 auto;
+    }
+
+    /* Estilos Responsivos para Tablets e Phones */
+    @@media (max-width: 1024px) {
+        .page-container {
+            padding: 0.75rem;
+        }
+
+        .header-section {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .header-section .btn {
+            width: 100%;
+        }
+
+        .grid-wrapper {
+            margin: 0;
+            padding: 0;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-container {
+            padding: 0.5rem;
+        }
+
+        .header-section h1 {
+            font-size: 1.25rem;
+        }
+
+        .grid-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            gap: 0.125rem;
+        }
+
+        .action-buttons .btn {
+            padding: 0.2rem 0.4rem;
+            font-size: 0.75rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .page-container {
+            padding: 0.25rem;
+        }
+
+        .header-section h1 {
+            font-size: 1rem;
+        }
+    }
+</style>
 
 @code {
     private List<Compra>? compras;

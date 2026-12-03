@@ -8,77 +8,310 @@
 
 <PageTitle>Produtos</PageTitle>
 
-<h1>Gerenciamento de Produtos</h1>
+<div class="page-container">
+    <div class="header-section">
+        <h1>Gerenciamento de Produtos</h1>
+        <button class="btn btn-primary" @onclick="NovoProduto">
+            <span class="oi oi-plus"></span> Novo Produto
+        </button>
+    </div>
 
-<div class="mb-3">
-    <button class="btn btn-primary" @onclick="NovoProduto">
-        <span class="oi oi-plus"></span> Novo Produto
-    </button>
+    @if (produtos == null)
+    {
+        <div class="loading-container">
+            <em>Carregando...</em>
+        </div>
+    }
+    else
+    {
+        <div class="cards-container">
+            <SfCard>
+                <CardHeader Title="Lista de Produtos" />
+                <CardContent>
+                    <div class="grid-wrapper">
+                        <SfGrid DataSource="@produtos"
+                                AllowPaging="true"
+                                AllowSorting="true"
+                                AllowFiltering="true"
+                                PageSize="10"
+                                EnableResponsiveRow="true">
+                            <GridPageSettings PageSize="10" PageSizes="@(new int[] { 5, 10, 20, 50 })"></GridPageSettings>
+                            <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.Excel"></GridFilterSettings>
+                            <GridColumns>
+                                <GridColumn Field="@nameof(Produto.Nome)" HeaderText="Nome" Width="120" MinWidth="100"></GridColumn>
+                                <GridColumn Field="@nameof(Produto.Categoria)" HeaderText="Categoria" Width="100" MinWidth="90">
+                                    <Template>
+                                        @{
+                                            var produto = (context as Produto);
+                                            <span class="badge bg-secondary">@produto!.Categoria</span>
+                                        }
+                                    </Template>
+                                </GridColumn>
+                                <GridColumn Field="@nameof(Produto.Descricao)" HeaderText="Descrição" Width="140" MinWidth="120"></GridColumn>
+                                <GridColumn Field="@nameof(Produto.PrecoVenda)" HeaderText="Preço Venda" Format="C2" Width="110" MinWidth="100" TextAlign="TextAlign.Right"></GridColumn>
+                                <GridColumn Field="@nameof(Produto.PrecoCompra)" HeaderText="Preço Compra" Format="C2" Width="110" MinWidth="100" TextAlign="TextAlign.Right"></GridColumn>
+                                <GridColumn Field="@nameof(Produto.QuantidadeEstoque)" HeaderText="Estoque" Width="100" MinWidth="90" TextAlign="TextAlign.Right">
+                                    <Template>
+                                        @{
+                                            var produto = (context as Produto);
+                                            var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "estoque-baixo" : "";
+                                            <span class="@cssClass">@produto.QuantidadeEstoque</span>
+                                        }
+                                    </Template>
+                                </GridColumn>
+                                <GridColumn Field="@nameof(Produto.EstoqueMinimo)" HeaderText="Mín." Width="80" MinWidth="70" TextAlign="TextAlign.Right"></GridColumn>
+                                <GridColumn HeaderText="Status" Width="90" MinWidth="80">
+                                    <Template>
+                                        @{
+                                            var produto = (context as Produto);
+                                            if (produto!.Ativo)
+                                            {
+                                                <span class="badge bg-success">Ativo</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Inativo</span>
+                                            }
+                                        }
+                                    </Template>
+                                </GridColumn>
+                                <GridColumn HeaderText="Ações" Width="90" MinWidth="85" TextAlign="TextAlign.Center" AllowSorting="false" AllowFiltering="false">
+                                    <Template>
+                                        @{
+                                            var produto = (context as Produto);
+                                            <div class="action-buttons">
+                                                <button class="btn btn-sm btn-primary" @onclick="() => EditarProduto(produto!.Id)" title="Editar">
+                                                    <span class="oi oi-pencil"></span>
+                                                </button>
+                                                <button class="btn btn-sm btn-danger" @onclick="() => ExcluirProduto(produto!.Id)" title="Excluir">
+                                                    <span class="oi oi-trash"></span>
+                                                </button>
+                                            </div>
+                                        }
+                                    </Template>
+                                </GridColumn>
+                            </GridColumns>
+                        </SfGrid>
+                    </div>
+                </CardContent>
+            </SfCard>
+
+            <SfCard>
+                <CardHeader Title="Resumo dos Produtos" />
+                <CardContent>
+                    <div class="grid-wrapper">
+                        <SfGrid DataSource="@produtos"
+                                AllowPaging="true"
+                                AllowSorting="true"
+                                PageSize="10"
+                                EnableResponsiveRow="true">
+                            <GridPageSettings PageSize="10" PageSizes="@(new int[] { 5, 10, 20 })"></GridPageSettings>
+                            <GridColumns>
+                                <GridColumn Field="@nameof(Produto.Nome)" HeaderText="Produto" Width="150" MinWidth="130"></GridColumn>
+                                <GridColumn Field="@nameof(Produto.QuantidadeEstoque)" HeaderText="Estoque" Width="110" MinWidth="100" TextAlign="TextAlign.Right">
+                                    <Template>
+                                        @{
+                                            var produto = (context as Produto);
+                                            var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "estoque-baixo" : "";
+                                            <span class="@cssClass">@produto.QuantidadeEstoque</span>
+                                        }
+                                    </Template>
+                                </GridColumn>
+                                <GridColumn Field="@nameof(Produto.PrecoVenda)" HeaderText="Preço" Format="C2" Width="110" MinWidth="100" TextAlign="TextAlign.Right"></GridColumn>
+                                <GridColumn HeaderText="Valor Total" Width="130" MinWidth="120" TextAlign="TextAlign.Right">
+                                    <Template>
+                                        @{
+                                            var produto = (context as Produto);
+                                            var valorTotal = produto!.QuantidadeEstoque * produto.PrecoVenda;
+                                            <span>@valorTotal.ToString("C")</span>
+                                        }
+                                    </Template>
+                                </GridColumn>
+                            </GridColumns>
+                            <GridAggregates>
+                                <GridAggregate>
+                                    <GridAggregateColumns>
+                                        <GridAggregateColumn Field="@nameof(Produto.Nome)" Type="AggregateType.Custom">
+                                            <FooterTemplate>
+                                                <strong>Valor Total Alocado:</strong>
+                                            </FooterTemplate>
+                                        </GridAggregateColumn>
+                                        <GridAggregateColumn Field="@nameof(Produto.PrecoVenda)" Type="AggregateType.Custom">
+                                            <FooterTemplate>
+                                                <strong>@valorTotalEstoque.ToString("C")</strong>
+                                            </FooterTemplate>
+                                        </GridAggregateColumn>
+                                    </GridAggregateColumns>
+                                </GridAggregate>
+                            </GridAggregates>
+                        </SfGrid>
+                    </div>
+                </CardContent>
+            </SfCard>
+        </div>
+    }
 </div>
 
-@if (produtos == null)
-{
-    <p><em>Carregando...</em></p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Nome</th>
-                <th>Categoria</th>
-                <th>Descrição</th>
-                <th>Preço Venda</th>
-                <th>Preço Compra</th>
-                <th>Estoque Atual</th>
-                <th>Estoque Mínimo</th>
-                <th>Status</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var produto in produtos)
-            {
-                <tr class="@(produto.QuantidadeEstoque <= produto.EstoqueMinimo ? "table-warning" : "")">
-                    <td>@produto.Nome</td>
-                    <td>
-                        <span class="badge bg-secondary">@produto.Categoria</span>
-                    </td>
-                    <td>@produto.Descricao</td>
-                    <td>@produto.PrecoVenda.ToString("C")</td>
-                    <td>@produto.PrecoCompra.ToString("C")</td>
-                    <td>@produto.QuantidadeEstoque</td>
-                    <td>@produto.EstoqueMinimo</td>
-                    <td>
-                        @if (produto.Ativo)
-                        {
-                            <span class="badge bg-success">Ativo</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">Inativo</span>
-                        }
-                    </td>
-                    <td>
-                        <button class="btn btn-sm btn-primary" @onclick="() => EditarProduto(produto.Id)">
-                            <span class="oi oi-pencil"></span>
-                        </button>
-                        <button class="btn btn-sm btn-danger" @onclick="() => ExcluirProduto(produto.Id)">
-                            <span class="oi oi-trash"></span>
-                        </button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .page-container {
+        padding: 1rem;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .header-section {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .header-section h1 {
+        margin: 0;
+        flex: 1 1 auto;
+        min-width: 200px;
+        font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+
+    .header-section .btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .loading-container {
+        text-align: center;
+        padding: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .cards-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        width: 100%;
+    }
+
+    .grid-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: -0.5rem;
+        padding: 0.5rem;
+    }
+
+    .grid-wrapper >>> .e-grid {
+        min-width: 100%;
+    }
+
+    .grid-wrapper >>> .e-gridcontent {
+        overflow-x: auto;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .action-buttons .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        flex: 0 1 auto;
+    }
+
+    .estoque-baixo {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.65rem;
+        white-space: nowrap;
+    }
+
+    /* Estilos Responsivos para Tablets e Phones */
+    @@media (max-width: 1024px) {
+        .page-container {
+            padding: 0.75rem;
+        }
+
+        .header-section {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .header-section .btn {
+            width: 100%;
+        }
+
+        .grid-wrapper {
+            margin: 0;
+            padding: 0;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-container {
+            padding: 0.5rem;
+        }
+
+        .header-section h1 {
+            font-size: 1.25rem;
+        }
+
+        .grid-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            gap: 0.125rem;
+        }
+
+        .action-buttons .btn {
+            padding: 0.2rem 0.4rem;
+            font-size: 0.75rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .page-container {
+            padding: 0.25rem;
+        }
+
+        .header-section h1 {
+            font-size: 1rem;
+        }
+
+        .badge {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.4rem;
+        }
+    }
+</style>
 
 @code {
     private List<Produto>? produtos;
+    private int produtosEstoqueBaixo = 0;
+    private decimal valorTotalEstoque = 0;
 
     protected override async Task OnInitializedAsync()
     {
         await CarregarProdutos();
+        if (produtos != null)
+        {
+            produtosEstoqueBaixo = produtos.Count(p => p.QuantidadeEstoque <= p.EstoqueMinimo);
+            valorTotalEstoque = produtos.Sum(p => p.QuantidadeEstoque * p.PrecoVenda);
+        }
     }
 
     private async Task CarregarProdutos()
@@ -105,5 +338,14 @@ else
         }
 
         await CarregarProdutos();
+        if (produtos != null)
+        {
+            valorTotalEstoque = produtos.Sum(p => p.QuantidadeEstoque * p.PrecoVenda);
+        }
+    }
+
+    private object GetTotalValue()
+    {
+        return valorTotalEstoque;
     }
 }

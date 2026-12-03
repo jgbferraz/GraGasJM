@@ -1,11 +1,11 @@
 # Sistema de Gerenciamento de Revenda - GraGasJM
 
-Sistema de gerenciamento de vendas e compras para revenda familiar desenvolvido em Blazor Server com .NET 8.
+Sistema de gerenciamento de vendas e compras para revenda familiar desenvolvido em Blazor Server com .NET 10.
 
 ## 🚀 Tecnologias
 
 - **Blazor Server** - Framework web para construção de aplicações interativas
-- **.NET 8** - Plataforma de desenvolvimento
+- **.NET 10** - Plataforma de desenvolvimento
 - **Entity Framework Core** - ORM para acesso a dados
 - **SQLite** - Banco de dados leve e eficiente
 
@@ -29,31 +29,21 @@ Sistema de gerenciamento de vendas e compras para revenda familiar desenvolvido 
 
 ```
 GraGasJM/
-├── Data/
-│   └── ApplicationDbContext.cs    # Contexto do banco de dados
-├── Models/
-│   ├── Produto.cs                 # Modelo de produto
-│   ├── Venda.cs                   # Modelo de venda
-│   ├── ItemVenda.cs               # Item da venda
-│   ├── Compra.cs                  # Modelo de compra
-│   └── ItemCompra.cs              # Item da compra
-├── Pages/
-│   ├── Index.razor                # Dashboard principal
-│   ├── Produtos.razor             # Lista de produtos
-│   ├── ProdutoForm.razor          # Formulário de produtos
-│   ├── Vendas.razor               # Lista de vendas
-│   ├── VendaForm.razor            # Formulário de vendas
-│   ├── Compras.razor              # Lista de compras
-│   └── CompraForm.razor           # Formulário de compras
-└── Shared/
-    └── NavMenu.razor              # Menu de navegação
+├── GRAGAZDomain/                  # Entidades e enums do domínio
+├── GRAGAZApplication/             # Casos de uso e políticas
+├── GRAGAZInfrastructure/          # EF Core, SQLite e repositórios
+├── GRAGAZBlazor/                  # Interface Blazor Server
+├── tests/                         # Testes automatizados
+├── .spec/                         # Documentação de adoção do SDD
+├── .specify/                      # Constituição do Spec Kit
+└── specs/                         # Especificações das features
 ```
 
 ## 🚀 Como Executar
 
 ### Pré-requisitos
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) instalado
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) instalado
 
 ### Passos
 
@@ -75,11 +65,25 @@ GraGasJM/
 
 ## 💾 Banco de Dados
 
-O banco de dados SQLite (`gragas.db`) será criado automaticamente no diretório raiz do projeto na primeira execução. Ele já vem pré-populado com os três produtos principais:
+O banco de dados SQLite fica em `GRAGAZBlazor/App_Data/gragas.db`.
+Ele já vem pré-populado com os três produtos principais:
 
 - Botijão de Gás P13 - R$ 115,00
 - Galão de Água Mineral 20L - R$ 18,00
 - Saco de Carvão - R$ 25,00
+
+## 📐 Desenvolvimento orientado por especificações
+
+Antes de criar ou alterar uma feature, leia
+[AGENTS.md](AGENTS.md). Esse arquivo é o ponto de entrada para agentes e
+desenvolvedores humanos.
+
+Também consulte:
+
+- [`.spec/InstacaoSetupSDD/00_START_HERE.md`](.spec/InstacaoSetupSDD/00_START_HERE.md)
+- [`.spec/InstacaoSetupSDD/PROJECT_CONTEXT.md`](.spec/InstacaoSetupSDD/PROJECT_CONTEXT.md)
+- [`.spec/InstacaoSetupSDD/CONSTITUTION_TEMPLATE.md`](.spec/InstacaoSetupSDD/CONSTITUTION_TEMPLATE.md)
+- [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
 
 ## 📊 Funcionalidades Detalhadas
 

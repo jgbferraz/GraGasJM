@@ -6,57 +6,114 @@
 
 <PageTitle>Detalhes da Venda</PageTitle>
 
-<h1>Detalhes da Venda</h1>
+<div class="page-container">
+    <h1>Detalhes da Venda</h1>
 
-@if (venda == null)
-{
-    <p><em>Carregando...</em></p>
-}
-else
-{
-    <div class="card mb-3">
-        <div class="card-body">
-            <p><strong>Data:</strong> @venda.DataVenda.ToString("dd/MM/yyyy HH:mm")</p>
-            <p><strong>Cliente:</strong> @(string.IsNullOrEmpty(venda.NomeCliente) ? "Cliente não informado" : venda.NomeCliente)</p>
-            <p><strong>Forma de pagamento:</strong> @venda.FormaPagamento</p>
-            <p><strong>Total:</strong> @venda.ValorTotal.ToString("C")</p>
-            <p><strong>Observações:</strong> @(string.IsNullOrEmpty(venda.Observacoes) ? "-" : venda.Observacoes)</p>
+    @if (venda == null)
+    {
+        <div class="loading-container">
+            <em>Carregando...</em>
         </div>
-    </div>
+    }
+    else
+    {
+        <SfCard CssClass="mb-3">
+            <CardHeader Title="Informações da Venda" />
+            <CardContent>
+                <div class="detail-row">
+                    <strong>Data:</strong>
+                    <span>@venda.DataVenda.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Cliente:</strong>
+                    <span>@(string.IsNullOrEmpty(venda.NomeCliente) ? "Cliente não informado" : venda.NomeCliente)</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Forma de pagamento:</strong>
+                    <span>@venda.FormaPagamento</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Total:</strong>
+                    <span class="total-value">@venda.ValorTotal.ToString("C")</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Observações:</strong>
+                    <span>@(string.IsNullOrEmpty(venda.Observacoes) ? "-" : venda.Observacoes)</span>
+                </div>
+            </CardContent>
+        </SfCard>
 
-    <div class="card">
-        <div class="card-header">
-            <h5>Itens</h5>
-        </div>
-        <div class="card-body">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Produto</th>
-                        <th>Quantidade</th>
-                        <th>Preço Unit.</th>
-                        <th>Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in venda.Itens)
-                    {
-                        <tr>
-                            <td>@(item.Produto?.Nome ?? "Produto não informado")</td>
-                            <td>@item.Quantidade</td>
-                            <td>@item.PrecoUnitario.ToString("C")</td>
-                            <td>@item.Subtotal.ToString("C")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <SfCard>
+            <CardHeader Title="Itens da Venda" />
+            <CardContent>
+                <SfGrid DataSource="@venda.Itens"
+                        AllowPaging="true"
+                        AllowSorting="true"
+                        PageSize="10">
+                    <GridPageSettings PageSize="10"></GridPageSettings>
+                    <GridColumns>
+                        <GridColumn HeaderText="Produto" Width="200">
+                            <Template>
+                                @{
+                                    var item = (context as ItemVenda);
+                                    <span>@(item!.Produto?.Nome ?? "Produto não informado")</span>
+                                }
+                            </Template>
+                        </GridColumn>
+                        <GridColumn Field="@nameof(ItemVenda.Quantidade)" HeaderText="Quantidade" Width="120" TextAlign="TextAlign.Right"></GridColumn>
+                        <GridColumn Field="@nameof(ItemVenda.PrecoUnitario)" HeaderText="Preço Unit." Format="C2" Width="120" TextAlign="TextAlign.Right"></GridColumn>
+                        <GridColumn Field="@nameof(ItemVenda.Subtotal)" HeaderText="Subtotal" Format="C2" Width="120" TextAlign="TextAlign.Right"></GridColumn>
+                    </GridColumns>
+                </SfGrid>
+            </CardContent>
+        </SfCard>
 
-    <div class="mt-3">
-        <button class="btn btn-secondary" @onclick="Voltar">Voltar</button>
-    </div>
-}
+        <div class="mt-3">
+            <button class="btn btn-secondary" @onclick="Voltar">Voltar</button>
+        </div>
+    }
+</div>
+
+<style>
+    .page-container {
+        padding: 20px;
+    }
+
+    .loading-container {
+        text-align: center;
+        padding: 40px;
+        font-size: 1.2rem;
+    }
+
+    .detail-row {
+        display: flex;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-row strong {
+        min-width: 180px;
+        color: #555;
+    }
+
+    .detail-row span {
+        flex: 1;
+    }
+
+    .total-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #198754;
+    }
+
+    .mb-3 {
+        margin-bottom: 1rem;
+    }
+</style>
 
 @code {
     [Parameter]

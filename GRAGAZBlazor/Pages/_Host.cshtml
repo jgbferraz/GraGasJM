@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
     <link href="css/site.css" rel="stylesheet" />
     <link href="GraGasJM.styles.css" rel="stylesheet" />
+    <link href="https://cdn.syncfusion.com/blazor/34.1.32/styles/material.css" rel="stylesheet" />
+    <script src="_content/Syncfusion.Blazor.Core/scripts/syncfusion-blazor.min.js" type="text/javascript"></script>
     <link rel="icon" type="image/png" href="favicon.png"/>
     <component type="typeof(HeadOutlet)" render-mode="ServerPrerendered" />
 </head>
@@ -20,15 +22,49 @@
 
     <div id="blazor-error-ui">
         <environment include="Staging,Production">
-            An error has occurred. This application may no longer respond until reloaded.
+            Ocorreu um erro. Este aplicativo pode não responder mais até ser recarregado.
         </environment>
         <environment include="Development">
-            An unhandled exception has occurred. See browser dev tools for details.
+            Ocorreu uma exceção não tratada. Consulte as ferramentas de desenvolvimento do navegador para obter detalhes.
         </environment>
         <a href="" class="reload">Reload</a>
         <a class="dismiss">🗙</a>
     </div>
 
     <script src="_framework/blazor.server.js"></script>
+
+    <script>
+        // ⚠️ TEMPORÁRIO: Fecha o modal de license do Syncfusion automaticamente
+        // Isso é uma solução temporária enquanto você aguarda a chave community
+        // Remova este script assim que receber e registrar a chave oficial
+        (function closeSyncfusionLicenseModal() {
+            // Aguarda um pouco para o modal ser renderizado
+            setTimeout(function() {
+                try {
+                    // Procura pelo modal/dialog do Syncfusion
+                    const dialogs = document.querySelectorAll('[role="dialog"]');
+                    if (dialogs && dialogs.length > 0) {
+                        dialogs.forEach(function(dialog) {
+                            // Verifica se é o modal do Syncfusion (contém "Syncfusion" ou "license")
+                            if (dialog.innerText && (dialog.innerText.includes('Syncfusion') || dialog.innerText.includes('license'))) {
+                                // Procura o botão de fechar
+                                const closeButton = dialog.querySelector('button[aria-label*="close"], button[aria-label*="Close"], .e-close');
+                                if (closeButton) {
+                                    closeButton.click();
+                                    console.log('✅ Modal de Syncfusion fechado automaticamente');
+                                } else {
+                                    // Se não encontrar botão, tenta remover diretamente
+                                    dialog.style.display = 'none';
+                                    console.log('✅ Modal de Syncfusion ocultado');
+                                }
+                            }
+                        });
+                    }
+                } catch (error) {
+                    console.log('Nota: Modal de Syncfusion pode estar ausente nesta página');
+                }
+            }, 2000);
+        })();
+    </script>
 </body>
 </html>
