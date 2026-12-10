@@ -42,6 +42,12 @@ public class SalvarProdutoUseCase : ISalvarProdutoUseCase
             return OperationResult<int>.Failure("O estoque mínimo não pode ser negativo");
         }
 
+        if (!command.Classificacao.HasValue ||
+            !Enum.IsDefined(typeof(ClassificacaoProduto), command.Classificacao.Value))
+        {
+            return OperationResult<int>.Failure("Selecione a classificação do produto");
+        }
+
         Produto produto;
         if (command.Id.HasValue)
         {
@@ -59,6 +65,7 @@ public class SalvarProdutoUseCase : ISalvarProdutoUseCase
 
         produto.Nome = command.Nome;
         produto.Categoria = command.Categoria;
+        produto.Classificacao = command.Classificacao;
         produto.Descricao = command.Descricao;
         produto.PrecoVenda = command.PrecoVenda;
         produto.PrecoCompra = command.PrecoCompra;

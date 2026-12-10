@@ -15,7 +15,7 @@ namespace GraGasJM.Infrastructure.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "8.0.0");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.0");
 
             modelBuilder.Entity("GraGasJM.Models.Compra", b =>
                 {
@@ -115,6 +115,9 @@ namespace GraGasJM.Infrastructure.Migrations
                     b.Property<int>("Categoria")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("Classificacao")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("DataCadastro")
                         .HasColumnType("TEXT");
 
@@ -151,6 +154,7 @@ namespace GraGasJM.Infrastructure.Migrations
                             Id = 1,
                             Ativo = true,
                             Categoria = 1,
+                            Classificacao = 1,
                             DataCadastro = new DateTime(2026, 6, 8, 15, 1, 36, 159, DateTimeKind.Local).AddTicks(8555),
                             Descricao = "Botijão de gás GLP 13kg",
                             EstoqueMinimo = 5,
@@ -164,6 +168,7 @@ namespace GraGasJM.Infrastructure.Migrations
                             Id = 2,
                             Ativo = true,
                             Categoria = 2,
+                            Classificacao = 3,
                             DataCadastro = new DateTime(2026, 6, 8, 15, 1, 36, 159, DateTimeKind.Local).AddTicks(8561),
                             Descricao = "Galão de água mineral 20 litros",
                             EstoqueMinimo = 10,
@@ -177,6 +182,7 @@ namespace GraGasJM.Infrastructure.Migrations
                             Id = 3,
                             Ativo = true,
                             Categoria = 3,
+                            Classificacao = 5,
                             DataCadastro = new DateTime(2026, 6, 8, 15, 1, 36, 159, DateTimeKind.Local).AddTicks(8565),
                             Descricao = "Saco de carvão vegetal para churrasco",
                             EstoqueMinimo = 5,

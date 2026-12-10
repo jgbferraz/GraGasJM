@@ -8,35 +8,37 @@
 
 <PageTitle>Compras</PageTitle>
 
-<div class="page-container">
-    <div class="header-section">
-        <h1>Gerenciamento de Compras</h1>
-        <button class="btn btn-primary" @onclick="NovaCompra">
-            <span class="oi oi-plus"></span> Nova Compra
-        </button>
+<div class="app-page">
+    <div class="app-header">
+        <h1 class="app-header-title">Painel Operacional - Compras</h1>
+        <div class="app-header-actions">
+            <button class="btn btn-outline-secondary" @onclick="NovaCompra">
+                <span class="oi oi-plus"></span> Nova Compra
+            </button>
+        </div>
     </div>
 
     @if (compras == null)
     {
-        <div class="loading-container">
+        <div class="app-loading-state">
             <em>Carregando...</em>
         </div>
     }
     else
     {
-        <div class="cards-container">
-            <SfCard>
+        <div class="app-content-stack">
+            <SfCard CssClass="app-card">
                 <CardHeader Title="Lista de Compras" />
                 <CardContent>
                     @if (compras.Count == 0)
                     {
-                        <SfMessage Severity="MessageSeverity.Info" ShowIcon="true">
+                        <SfMessage Severity="MessageSeverity.Info" ShowIcon="true" CssClass="app-empty-state">
                             Nenhuma compra registrada.
                         </SfMessage>
                     }
                     else
                     {
-                        <div class="grid-wrapper">
+                        <div class="app-grid-wrapper">
                             <SfGrid DataSource="@compras"
                                     AllowPaging="true"
                                     AllowSorting="true"
@@ -61,7 +63,7 @@
                                         <Template>
                                             @{
                                                 var compra = (context as Compra);
-                                                <div class="action-buttons">
+                                                <div class="app-table-actions">
                                                     <button class="btn btn-sm btn-info" @onclick="() => VisualizarCompra(compra!.Id)" title="Visualizar">
                                                         <span class="oi oi-eye"></span>
                                                     </button>
@@ -81,137 +83,6 @@
         </div>
     }
 </div>
-
-<style>
-    * {
-        box-sizing: border-box;
-    }
-
-    .page-container {
-        padding: 1rem;
-        width: 100%;
-        max-width: 100%;
-        overflow-x: hidden;
-    }
-
-    .header-section {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 2rem;
-    }
-
-    .header-section h1 {
-        margin: 0;
-        flex: 1 1 auto;
-        min-width: 200px;
-        font-size: clamp(1.5rem, 5vw, 2rem);
-    }
-
-    .header-section .btn {
-        flex-shrink: 0;
-        white-space: nowrap;
-    }
-
-    .loading-container {
-        text-align: center;
-        padding: 2rem;
-        font-size: 1.1rem;
-    }
-
-    .cards-container {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-        width: 100%;
-    }
-
-    .grid-wrapper {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        margin: -0.5rem;
-        padding: 0.5rem;
-    }
-
-    .grid-wrapper >>> .e-grid {
-        min-width: 100%;
-    }
-
-    .grid-wrapper >>> .e-gridcontent {
-        overflow-x: auto;
-    }
-
-    .action-buttons {
-        display: flex;
-        gap: 0.25rem;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
-    .action-buttons .btn {
-        padding: 0.25rem 0.5rem;
-        font-size: 0.875rem;
-        flex: 0 1 auto;
-    }
-
-    /* Estilos Responsivos para Tablets e Phones */
-    @@media (max-width: 1024px) {
-        .page-container {
-            padding: 0.75rem;
-        }
-
-        .header-section {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .header-section .btn {
-            width: 100%;
-        }
-
-        .grid-wrapper {
-            margin: 0;
-            padding: 0;
-        }
-    }
-
-    @@media (max-width: 768px) {
-        .page-container {
-            padding: 0.5rem;
-        }
-
-        .header-section h1 {
-            font-size: 1.25rem;
-        }
-
-        .grid-wrapper {
-            max-width: 100%;
-            overflow-x: auto;
-        }
-
-        .action-buttons {
-            gap: 0.125rem;
-        }
-
-        .action-buttons .btn {
-            padding: 0.2rem 0.4rem;
-            font-size: 0.75rem;
-        }
-    }
-
-    @@media (max-width: 480px) {
-        .page-container {
-            padding: 0.25rem;
-        }
-
-        .header-section h1 {
-            font-size: 1rem;
-        }
-    }
-</style>
 
 @code {
     private List<Compra>? compras;

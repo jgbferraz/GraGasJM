@@ -482,3 +482,10 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+.dotnet/
+GRAGAZBlazor/App_Data/gragas.db
+
+/.vscode/
+/.vs/
+/.vs/

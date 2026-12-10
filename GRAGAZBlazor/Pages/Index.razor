@@ -1,54 +1,98 @@
 ﻿@page "/"
 @using GraGasJM.Models
-@using GraGasJM.Data
-@using Microsoft.EntityFrameworkCore
-@inject ApplicationDbContext DbContext
+@using GraGasJM.Application.Abstractions
+@using GraGasJM.Application.Relatorios
+@inject IProdutoRepository ProdutoRepository
+@inject IObterTotaisVendasMensaisUseCase ObterTotaisVendasMensaisUseCase
 
 <PageTitle>GraGasJM - Dashboard</PageTitle>
 
-<div class="dashboard-container">
-    <h1>Sistema de Gerenciamento - GraGasJM</h1>
-    <p>Bem-vindo ao sistema de gerenciamento da revenda!</p>
+<div class="app-page">
+    <div class="app-header">
+        <div>
+            <h1 class="app-header-title">Sistema de Gerenciamento - GraGasJM</h1>
+            <p class="app-dashboard-subtitle">Bem-vindo ao sistema de gerenciamento da revenda!</p>
+        </div>
+        <div class="app-header-actions">
+            <span class="badge text-bg-light app-pill">
+                <span class="oi oi-calendar me-1" aria-hidden="true"></span>
+                Atualizado agora
+            </span>
+        </div>
+    </div>
 
     @if (produtos == null)
     {
-        <div class="loading-container">
+        <div class="app-loading-state">
             <em>Carregando...</em>
         </div>
     }
     else
     {
-        <div class="cards-grid">
-            <SfCard>
-                <CardHeader Title="Valor Total em Estoque (Compra)" />
+        <div class='app-section-spacing'></div>
+        <div class="row g-3 app-dashboard-cards app-section-spacing">
+            @if (!string.IsNullOrWhiteSpace(erroTotais))
+            {
+                <div class="col-12">
+                    <SfMessage Severity="MessageSeverity.Warning" ShowIcon="true" CssClass="app-dashboard-alert">
+                        @erroTotais
+                    </SfMessage>
+                </div>
+            }
+            <div class="col-12 col-md-6 col-xxl-4">
+            <SfCard CssClass="app-card app-kpi-card app-kpi-primary h-100">
+                <CardHeader Title="Botijão de Gás P13" SubTitle="Vendas no mês atual" />
                 <CardContent>
-                    <div class="card-value primary">@valorTotalEstoqueComp.ToString("C")</div>
-                    <p class="card-description">Valor de compra do estoque atual</p>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Gás P13 vendido</span>
+                        <strong>@ObterQuantidade(ClassificacaoProduto.GasP13)</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Vasilhames P13 vendidos</span>
+                        <strong>@ObterQuantidade(ClassificacaoProduto.VasilhameP13)</strong>
+                    </div>
                 </CardContent>
             </SfCard>
+            </div>
 
-            <SfCard>
-                <CardHeader Title="Valor Total em Estoque (Venda)" />
+            <div class="col-12 col-md-6 col-xxl-4">
+            <SfCard CssClass="app-card app-kpi-card app-kpi-success h-100">
+                <CardHeader Title="Água Mineral" SubTitle="Vendas no mês atual" />
                 <CardContent>
-                    <div class="card-value success">@valorTotalEstoqueVend.ToString("C")</div>
-                    <p class="card-description">Valor de venda do estoque atual</p>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Galões de Água vendidos</span>
+                        <strong>@ObterQuantidade(ClassificacaoProduto.GalaoDeAgua)</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Vasilhames de Água vendidos</span>
+                        <strong>@ObterQuantidade(ClassificacaoProduto.VasilhameDeAgua)</strong>
+                    </div>
                 </CardContent>
             </SfCard>
+            </div>
 
-            <SfCard>
-                <CardHeader Title="Lucro Bruto" />
+            <div class="col-12 col-md-6 col-xxl-4">
+            <SfCard CssClass="app-card app-kpi-card app-kpi-warning h-100">
+                <CardHeader Title="Carvão" SubTitle="Vendas no mês atual" />
                 <CardContent>
-                    <div class="card-value warning">@((valorTotalEstoqueVend - valorTotalEstoqueComp).ToString("C"))</div>
-                    <p class="card-description">Lucro bruto estimado</p>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Sacos de Carvão Pequenos vendidos</span>
+                        <strong>@ObterQuantidade(ClassificacaoProduto.SacoCarvaoP)</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Sacos de Carvão Grandes vendidos</span>
+                        <strong>@ObterQuantidade(ClassificacaoProduto.SacoCarvaoG)</strong>
+                    </div>
                 </CardContent>
             </SfCard>
+            </div>
         </div>
 
         @if (produtosEstoqueBaixo > 0)
         {
-            <div class="notification-container">
-                <SfMessage Severity="MessageSeverity.Warning" ShowIcon="true">
-                    <h5>⚠️ Atenção: Produtos com estoque baixo!</h5>
+            <div class="app-dashboard-notification">
+                <SfMessage Severity="MessageSeverity.Warning" ShowIcon="true" CssClass="app-dashboard-alert">
+                    <h5>Atenção: Produtos com estoque baixo!</h5>
                     <ul>
                         @foreach (var produto in produtos.Where(p => p.QuantidadeEstoque <= p.EstoqueMinimo))
                         {
@@ -60,12 +104,33 @@
                 </SfMessage>
             </div>
         }
+        else
+        {
+            <div class="app-dashboard-notification">
+                <SfMessage Severity="MessageSeverity.Success" ShowIcon="true" CssClass="app-empty-state">
+                    Nenhum produto está abaixo do estoque mínimo.
+                </SfMessage>
+            </div>
+        }
 
-        <div class="grid-container">
-            <SfCard>
-                <CardHeader Title="Resumo dos Produtos" />
+        <div class="app-content-stack app-section-spacing">
+            <SfCard CssClass="app-card">
+                <CardHeader Title="Resumo dos Produtos" SubTitle="Produtos ativos em estoque" />
                 <CardContent>
-                    <SfGrid DataSource="@produtos" 
+                    @if (produtos.Count == 0)
+                    {
+                        <SfMessage Severity="MessageSeverity.Info" ShowIcon="true" CssClass="app-empty-state">
+                            Nenhum produto ativo encontrado.
+                        </SfMessage>
+                    }
+                    else
+                    {
+                    <div class="app-grid-wrapper">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mb-2 px-1">
+                        <span class="text-muted fw-semibold">Visão geral do inventário</span>
+                        <span class="badge text-bg-primary app-pill">@produtos.Count produtos</span>
+                    </div>
+                    <SfGrid DataSource="@produtos"
                             AllowPaging="true" 
                             AllowSorting="true"
                             AllowFiltering="true"
@@ -78,7 +143,7 @@
                                 <Template>
                                     @{
                                         var produto = (context as Produto);
-                                        var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "estoque-baixo" : "";
+                                        var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "app-stock-alert" : "";
                                         <span class="@cssClass">@produto.QuantidadeEstoque</span>
                                     }
                                 </Template>
@@ -95,96 +160,44 @@
                             </GridColumn>
                         </GridColumns>
                     </SfGrid>
+                    </div>
+                    }
                 </CardContent>
             </SfCard>
         </div>
     }
 </div>
 
-<style>
-    .dashboard-container {
-        padding: 20px;
-    }
-
-    .loading-container {
-        text-align: center;
-        padding: 40px;
-        font-size: 1.2rem;
-    }
-
-    .cards-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 20px;
-        margin: 30px 0;
-    }
-
-    .card-value {
-        font-size: 2rem;
-        font-weight: bold;
-        margin: 10px 0;
-    }
-
-    .card-value.primary {
-        color: #0d6efd;
-    }
-
-    .card-value.success {
-        color: #198754;
-    }
-
-    .card-value.warning {
-        color: #ffc107;
-    }
-
-    .card-description {
-        color: #6c757d;
-        margin: 0;
-        font-size: 0.9rem;
-    }
-
-    .notification-container {
-        margin: 20px 0;
-    }
-
-    .notification-container ul {
-        margin-top: 10px;
-        padding-left: 20px;
-    }
-
-    .notification-container li {
-        margin-bottom: 5px;
-    }
-
-    .grid-container {
-        margin-top: 30px;
-    }
-
-    .estoque-baixo {
-        color: #dc3545;
-        font-weight: bold;
-    }
-</style>
-
 @code {
     private List<Produto>? produtos;
     private int produtosEstoqueBaixo = 0;
-    private decimal valorTotalEstoqueVend = 0;
-    private decimal valorTotalEstoqueComp = 0;
+    private IReadOnlyList<GraGasJM.Application.Common.VendaPorClassificacaoDto> vendasPorClassificacao = [];
+    private string? erroTotais;
 
     protected override async Task OnInitializedAsync()
     {
-        produtos = await DbContext.Produtos
-            .Where(p => p.Ativo)
-            .OrderBy(p => p.Nome)
-            .ToListAsync();
+        produtos = await ProdutoRepository.ObterAtivosAsync();
 
         if (produtos != null)
         {
             produtosEstoqueBaixo = produtos.Count(p => p.QuantidadeEstoque <= p.EstoqueMinimo);
-            valorTotalEstoqueVend = produtos.Sum(p => p.QuantidadeEstoque * p.PrecoVenda);
-            valorTotalEstoqueComp = produtos.Sum(p => p.QuantidadeEstoque * p.PrecoCompra);
+        }
+
+        var hoje = DateTime.Today;
+        var resultado = await ObterTotaisVendasMensaisUseCase.ExecuteAsync(
+            new ObterTotaisVendasMensaisCommand(hoje.Year, hoje.Month));
+
+        if (resultado.IsSuccess && resultado.Value is not null)
+        {
+            vendasPorClassificacao = resultado.Value.VendasPorClassificacao;
+        }
+        else
+        {
+            erroTotais = resultado.Error ?? "Não foi possível carregar os totais de vendas";
         }
     }
+
+    private int ObterQuantidade(ClassificacaoProduto classificacao) =>
+        vendasPorClassificacao.FirstOrDefault(v => v.Classificacao == classificacao)?.QuantidadeItensVendidos ?? 0;
 }
 

@@ -7,6 +7,7 @@ public class SalvarProdutoCommand
     public int? Id { get; set; }
     public string Nome { get; set; } = string.Empty;
     public CategoriaProduto Categoria { get; set; }
+    public ClassificacaoProduto? Classificacao { get; set; }
     public string? Descricao { get; set; }
     public decimal PrecoVenda { get; set; }
     public decimal PrecoCompra { get; set; }

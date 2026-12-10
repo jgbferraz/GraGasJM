@@ -1,6 +1,7 @@
 using GraGasJM.Application.Compras;
 using GraGasJM.Application.Produtos;
 using GraGasJM.Application.Vendas;
+using GraGasJM.Application.Relatorios;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GraGasJM.Application;
@@ -15,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<IRemoverProdutoUseCase, RemoverProdutoUseCase>();
         services.AddScoped<ICriarCompraUseCase, CriarCompraUseCase>();
         services.AddScoped<IRemoverCompraUseCase, RemoverCompraUseCase>();
+        services.AddScoped<IObterTotaisVendasMensaisUseCase, ObterTotaisVendasMensaisUseCase>();
 
         return services;
     }

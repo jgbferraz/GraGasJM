@@ -28,6 +28,10 @@ public class ApplicationDbContext : DbContext
             .Property(p => p.PrecoCompra)
             .HasPrecision(18, 2);
 
+        modelBuilder.Entity<Produto>()
+            .Property(p => p.Classificacao)
+            .HasConversion<int>();
+
         modelBuilder.Entity<Venda>()
             .Property(v => v.ValorTotal)
             .HasPrecision(18, 2);
@@ -39,6 +43,14 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Compra>()
             .Property(c => c.ValorTotal)
             .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Venda>()
+            .Property(v => v.FormaPagamento)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<Compra>()
+            .Property(c => c.FormaPagamento)
+            .HasConversion<string>();
 
         modelBuilder.Entity<ItemCompra>()
             .Property(i => i.PrecoUnitario)
@@ -74,39 +86,42 @@ public class ApplicationDbContext : DbContext
                 Id = 1,
                 Nome = "Botijão de Gás P13",
                 Categoria = CategoriaProduto.Combustivel,
+                Classificacao = ClassificacaoProduto.GasP13,
                 Descricao = "Botijão de gás GLP 13kg",
                 PrecoVenda = 115.00m,
                 PrecoCompra = 90.00m,
                 QuantidadeEstoque = 20,
                 EstoqueMinimo = 5,
                 Ativo = true,
-                DataCadastro = DateTime.Now
+                DataCadastro = new DateTime(2026, 6, 8, 15, 1, 36, 159, DateTimeKind.Local).AddTicks(8555)
             },
             new Produto
             {
                 Id = 2,
                 Nome = "Galão de Água Mineral 20L",
                 Categoria = CategoriaProduto.Bebidas,
+                Classificacao = ClassificacaoProduto.GalaoDeAgua,
                 Descricao = "Galão de água mineral 20 litros",
                 PrecoVenda = 18.00m,
                 PrecoCompra = 12.00m,
                 QuantidadeEstoque = 30,
                 EstoqueMinimo = 10,
                 Ativo = true,
-                DataCadastro = DateTime.Now
+                DataCadastro = new DateTime(2026, 6, 8, 15, 1, 36, 159, DateTimeKind.Local).AddTicks(8561)
             },
             new Produto
             {
                 Id = 3,
                 Nome = "Saco de Carvão",
                 Categoria = CategoriaProduto.Carvao,
+                Classificacao = ClassificacaoProduto.SacoCarvaoP,
                 Descricao = "Saco de carvão vegetal para churrasco",
                 PrecoVenda = 25.00m,
                 PrecoCompra = 16.00m,
                 QuantidadeEstoque = 15,
                 EstoqueMinimo = 5,
                 Ativo = true,
-                DataCadastro = DateTime.Now
+                DataCadastro = new DateTime(2026, 6, 8, 15, 1, 36, 159, DateTimeKind.Local).AddTicks(8565)
             }
         );
     }

@@ -1,4 +1,5 @@
 using GraGasJM.Application.Abstractions;
+using GraGasJM.Application.Relatorios;
 using GraGasJM.Data;
 using GraGasJM.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<IProdutoRepository, ProdutoRepository>();
         services.AddScoped<ICompraRepository, CompraRepository>();
         services.AddScoped<IVendaRepository, VendaRepository>();
+        services.AddScoped<IRelatorioVendaRepository, RelatorioVendaRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;

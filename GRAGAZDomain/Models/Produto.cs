@@ -13,6 +13,8 @@ public class Produto
     [Required(ErrorMessage = "A categoria é obrigatória")]
     public CategoriaProduto Categoria { get; set; }
 
+    public ClassificacaoProduto? Classificacao { get; set; }
+
     [StringLength(500)]
     public string? Descricao { get; set; }
 

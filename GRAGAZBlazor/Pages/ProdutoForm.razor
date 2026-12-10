@@ -39,6 +39,17 @@
                         </div>
 
                         <div class="mb-3">
+                            <label for="classificacao" class="form-label">Classificação para vendas mensais</label>
+                            <InputSelect id="classificacao" class="form-control" @bind-Value="produto.Classificacao">
+                                <option value="">Selecione uma classificação</option>
+                                @foreach (var classificacao in Enum.GetValues<ClassificacaoProduto>())
+                                {
+                                    <option value="@classificacao">@ObterRotulo(classificacao)</option>
+                                }
+                            </InputSelect>
+                        </div>
+
+                        <div class="mb-3">
                             <label for="descricao" class="form-label">Descrição</label>
                             <InputTextArea id="descricao" class="form-control" @bind-Value="produto.Descricao" rows="3" />
                             <ValidationMessage For="@(() => produto.Descricao)" />
@@ -123,6 +134,7 @@
             Id = Id,
             Nome = produto.Nome,
             Categoria = produto.Categoria,
+            Classificacao = produto.Classificacao,
             Descricao = produto.Descricao,
             PrecoVenda = produto.PrecoVenda,
             PrecoCompra = produto.PrecoCompra,
@@ -138,6 +150,17 @@
 
         Navigation.NavigateTo("/produtos");
     }
+
+    private static string ObterRotulo(ClassificacaoProduto classificacao) => classificacao switch
+    {
+        ClassificacaoProduto.GasP13 => "Gás P13",
+        ClassificacaoProduto.VasilhameP13 => "Vasilhame P13",
+        ClassificacaoProduto.GalaoDeAgua => "Galão de Água",
+        ClassificacaoProduto.VasilhameDeAgua => "Vasilhame de Água",
+        ClassificacaoProduto.SacoCarvaoP => "Saco de Carvão Pequeno",
+        ClassificacaoProduto.SacoCarvaoG => "Saco de Carvão Grande",
+        _ => classificacao.ToString()
+    };
 
     private void Cancelar()
     {

@@ -24,6 +24,20 @@ Sistema de gerenciamento de vendas e compras para revenda familiar desenvolvido 
 - ✅ Alertas de estoque baixo
 - ✅ Cálculo automático de totais
 - ✅ Múltiplas formas de pagamento
+- ✅ Dashboard de vendas mensais por classificação de produto
+
+## Dashboard de Vendas Mensais
+
+A página inicial apresenta três cards com as quantidades vendidas no mês
+corrente:
+
+- Botijões P13: gás P13 e vasilhames P13;
+- Água mineral: galões e vasilhames de água;
+- Carvão: sacos pequenos e grandes.
+
+Os totais são consultados por um caso de uso da camada Application e não
+reutilizam cache ou dados da sessão. Produtos podem ser classificados ao serem
+cadastrados ou editados na tela de produtos.
 
 ## 🏗️ Estrutura do Projeto
 

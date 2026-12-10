@@ -8,34 +8,37 @@
 
 <PageTitle>Vendas</PageTitle>
 
-<div class="page-container">
-    <h1>Gerenciamento de Vendas</h1>
-
-    <div class="mb-3">
-        <button class="btn btn-primary" @onclick="NovaVenda">
-            <span class="oi oi-plus"></span> Nova Venda
-        </button>
+<div class="app-page">
+    <div class="app-header">
+        <h1 class="app-header-title">Painel Operacional - Vendas</h1>
+        <div class="app-header-actions">
+            <button class="btn btn-outline-secondary" @onclick="NovaVenda">
+                <span class="oi oi-plus"></span> Nova Venda
+            </button>
+        </div>
     </div>
 
     @if (vendas == null)
     {
-        <div class="loading-container">
+        <div class="app-loading-state">
             <em>Carregando...</em>
         </div>
     }
     else
     {
-        <SfCard>
+        <div class="app-content-stack">
+        <SfCard CssClass="app-card">
             <CardHeader Title="Lista de Vendas" />
             <CardContent>
                 @if (vendas.Count == 0)
                 {
-                    <SfMessage Severity="MessageSeverity.Info" ShowIcon="true">
+                    <SfMessage Severity="MessageSeverity.Info" ShowIcon="true" CssClass="app-empty-state">
                         Nenhuma venda registrada.
                     </SfMessage>
                 }
                 else
                 {
+                    <div class="app-grid-wrapper">
                     <SfGrid DataSource="@vendas"
                             AllowPaging="true"
                             AllowSorting="true"
@@ -59,7 +62,7 @@
                                 <Template>
                                     @{
                                         var venda = (context as Venda);
-                                        <div class="action-buttons">
+                                        <div class="app-table-actions">
                                             <button class="btn btn-sm btn-info" @onclick="() => VisualizarVenda(venda!.Id)" title="Visualizar">
                                                 <span class="oi oi-eye"></span>
                                             </button>
@@ -72,29 +75,13 @@
                             </GridColumn>
                         </GridColumns>
                     </SfGrid>
+                    </div>
                 }
             </CardContent>
         </SfCard>
+        </div>
     }
 </div>
-
-<style>
-    .page-container {
-        padding: 20px;
-    }
-
-    .loading-container {
-        text-align: center;
-        padding: 40px;
-        font-size: 1.2rem;
-    }
-
-    .action-buttons {
-        display: flex;
-        gap: 5px;
-        justify-content: center;
-    }
-</style>
 
 @code {
     private List<Venda>? vendas;

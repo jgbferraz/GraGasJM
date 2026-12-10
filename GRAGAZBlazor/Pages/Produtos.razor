@@ -8,27 +8,37 @@
 
 <PageTitle>Produtos</PageTitle>
 
-<div class="page-container">
-    <div class="header-section">
-        <h1>Gerenciamento de Produtos</h1>
-        <button class="btn btn-primary" @onclick="NovoProduto">
-            <span class="oi oi-plus"></span> Novo Produto
-        </button>
+<div class="app-page">
+    <div class="app-header">
+        <h1 class="app-header-title">Painel Operacional - Produtos</h1>
+        <div class="app-header-actions">
+            <button class="btn btn-outline-secondary" @onclick="NovoProduto">
+                <span class="oi oi-plus"></span> Novo Produto
+            </button>
+        </div>
     </div>
-
+    
     @if (produtos == null)
     {
-        <div class="loading-container">
+        <div class="app-loading-state">
             <em>Carregando...</em>
         </div>
     }
     else
     {
-        <div class="cards-container">
-            <SfCard>
+        <div class="app-content-stack">
+            <SfCard CssClass="app-card">
                 <CardHeader Title="Lista de Produtos" />
                 <CardContent>
-                    <div class="grid-wrapper">
+                    @if (produtos.Count == 0)
+                    {
+                        <SfMessage Severity="MessageSeverity.Info" ShowIcon="true" CssClass="app-empty-state">
+                            Nenhum produto cadastrado.
+                        </SfMessage>
+                    }
+                    else
+                    {
+                    <div class="app-grid-wrapper">
                         <SfGrid DataSource="@produtos"
                                 AllowPaging="true"
                                 AllowSorting="true"
@@ -43,7 +53,7 @@
                                     <Template>
                                         @{
                                             var produto = (context as Produto);
-                                            <span class="badge bg-secondary">@produto!.Categoria</span>
+                                            <span class="badge bg-secondary app-badge-soft">@produto!.Categoria</span>
                                         }
                                     </Template>
                                 </GridColumn>
@@ -54,7 +64,7 @@
                                     <Template>
                                         @{
                                             var produto = (context as Produto);
-                                            var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "estoque-baixo" : "";
+                                            var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "app-stock-alert" : "";
                                             <span class="@cssClass">@produto.QuantidadeEstoque</span>
                                         }
                                     </Template>
@@ -70,7 +80,7 @@
                                             }
                                             else
                                             {
-                                                <span class="badge bg-secondary">Inativo</span>
+                                                <span class="badge bg-secondary app-badge-soft">Inativo</span>
                                             }
                                         }
                                     </Template>
@@ -79,7 +89,7 @@
                                     <Template>
                                         @{
                                             var produto = (context as Produto);
-                                            <div class="action-buttons">
+                                            <div class="app-table-actions">
                                                 <button class="btn btn-sm btn-primary" @onclick="() => EditarProduto(produto!.Id)" title="Editar">
                                                     <span class="oi oi-pencil"></span>
                                                 </button>
@@ -93,13 +103,14 @@
                             </GridColumns>
                         </SfGrid>
                     </div>
+                    }
                 </CardContent>
             </SfCard>
 
-            <SfCard>
+            <SfCard CssClass="app-card">
                 <CardHeader Title="Resumo dos Produtos" />
                 <CardContent>
-                    <div class="grid-wrapper">
+                    <div class="app-grid-wrapper">
                         <SfGrid DataSource="@produtos"
                                 AllowPaging="true"
                                 AllowSorting="true"
@@ -112,7 +123,7 @@
                                     <Template>
                                         @{
                                             var produto = (context as Produto);
-                                            var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "estoque-baixo" : "";
+                                            var cssClass = produto!.QuantidadeEstoque <= produto.EstoqueMinimo ? "app-stock-alert" : "";
                                             <span class="@cssClass">@produto.QuantidadeEstoque</span>
                                         }
                                     </Template>
@@ -151,153 +162,6 @@
         </div>
     }
 </div>
-
-<style>
-    * {
-        box-sizing: border-box;
-    }
-
-    .page-container {
-        padding: 1rem;
-        width: 100%;
-        max-width: 100%;
-        overflow-x: hidden;
-    }
-
-    .header-section {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 2rem;
-    }
-
-    .header-section h1 {
-        margin: 0;
-        flex: 1 1 auto;
-        min-width: 200px;
-        font-size: clamp(1.5rem, 5vw, 2rem);
-    }
-
-    .header-section .btn {
-        flex-shrink: 0;
-        white-space: nowrap;
-    }
-
-    .loading-container {
-        text-align: center;
-        padding: 2rem;
-        font-size: 1.1rem;
-    }
-
-    .cards-container {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-        width: 100%;
-    }
-
-    .grid-wrapper {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        margin: -0.5rem;
-        padding: 0.5rem;
-    }
-
-    .grid-wrapper >>> .e-grid {
-        min-width: 100%;
-    }
-
-    .grid-wrapper >>> .e-gridcontent {
-        overflow-x: auto;
-    }
-
-    .action-buttons {
-        display: flex;
-        gap: 0.25rem;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
-    .action-buttons .btn {
-        padding: 0.25rem 0.5rem;
-        font-size: 0.875rem;
-        flex: 0 1 auto;
-    }
-
-    .estoque-baixo {
-        color: #dc3545;
-        font-weight: bold;
-    }
-
-    .badge {
-        font-size: 0.75rem;
-        padding: 0.35rem 0.65rem;
-        white-space: nowrap;
-    }
-
-    /* Estilos Responsivos para Tablets e Phones */
-    @@media (max-width: 1024px) {
-        .page-container {
-            padding: 0.75rem;
-        }
-
-        .header-section {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .header-section .btn {
-            width: 100%;
-        }
-
-        .grid-wrapper {
-            margin: 0;
-            padding: 0;
-        }
-    }
-
-    @@media (max-width: 768px) {
-        .page-container {
-            padding: 0.5rem;
-        }
-
-        .header-section h1 {
-            font-size: 1.25rem;
-        }
-
-        .grid-wrapper {
-            max-width: 100%;
-            overflow-x: auto;
-        }
-
-        .action-buttons {
-            gap: 0.125rem;
-        }
-
-        .action-buttons .btn {
-            padding: 0.2rem 0.4rem;
-            font-size: 0.75rem;
-        }
-    }
-
-    @@media (max-width: 480px) {
-        .page-container {
-            padding: 0.25rem;
-        }
-
-        .header-section h1 {
-            font-size: 1rem;
-        }
-
-        .badge {
-            font-size: 0.65rem;
-            padding: 0.2rem 0.4rem;
-        }
-    }
-</style>
 
 @code {
     private List<Produto>? produtos;
